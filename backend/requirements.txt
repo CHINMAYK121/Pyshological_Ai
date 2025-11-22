@@ -1,0 +1,11 @@
+langchain>=0.2.12
+langchain-community>=0.2.12
+langchain-core>=0.2.34
+langchain-groq>=0.1.4
+langgraph>=0.2.35
+tavily-python>=0.3.7
+pydantic>=2.7
+typing-extensions
+python-dotenv
+fastapi
+uvicorn
