@@ -2,7 +2,7 @@
 import { GoogleGenAI, Type, Schema } from "@google/genai";
 import { Message, AnalysisResult, AssessmentAnswer } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GOOGLE_API_KEY });
 
 // Schema for the Analysis Agent
 const analysisSchema: Schema = {
@@ -44,7 +44,7 @@ export const geminiService = {
       if (assessmentContext) {
         context = `[USER ASSESSMENT CONTEXT]\n${assessmentContext}\n\n[CHAT HISTORY]\n${context}`;
       }
-      
+
       const prompt = `
         ${context}
         User: ${newMessage}
@@ -70,8 +70,8 @@ export const geminiService = {
       if (jsonText) {
         const result = JSON.parse(jsonText);
         return {
-            text: result.text,
-            userEmoji: result.userEmoji || "😐"
+          text: result.text,
+          userEmoji: result.userEmoji || "😐"
         };
       }
       return { text: "I'm here listening.", userEmoji: "😐" };
@@ -98,7 +98,7 @@ export const geminiService = {
 
       const jsonText = response.text;
       if (!jsonText) throw new Error("No analysis generated");
-      
+
       return JSON.parse(jsonText) as AnalysisResult;
     } catch (error) {
       console.error("Gemini Analysis Error:", error);
@@ -112,7 +112,7 @@ export const geminiService = {
   async analyzeAssessment(answers: AssessmentAnswer[]): Promise<AnalysisResult> {
     try {
       const formattedAnswers = answers.map(a => `Q: ${a.question} \nA: ${a.answer}`).join('\n\n');
-      
+
       const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash',
         contents: `Perform a baseline psychological assessment based on the following Q&A. Apply LIWC principles to estimate their current state.\n\nASSESSMENT DATA:\n${formattedAnswers}`,
@@ -128,20 +128,20 @@ export const geminiService = {
 
       return JSON.parse(jsonText) as AnalysisResult;
     } catch (error) {
-        console.error("Assessment Analysis Error:", error);
-        return this.getMockAnalysis();
+      console.error("Assessment Analysis Error:", error);
+      return this.getMockAnalysis();
     }
   },
 
   getMockAnalysis(): AnalysisResult {
     return {
-        sentimentScore: 0,
-        emotionalTone: 50,
-        authenticity: 50,
-        analytical: 50,
-        severity: 'low',
-        summary: "Analysis unavailable at this moment.",
-        flaggedKeywords: []
-      };
+      sentimentScore: 0,
+      emotionalTone: 50,
+      authenticity: 50,
+      analytical: 50,
+      severity: 'low',
+      summary: "Analysis unavailable at this moment.",
+      flaggedKeywords: []
+    };
   }
 };
